@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudio Manos · Cursos de manicuría</title>
+<style>
+:root{--ink:#303b2d;--mute:#56614d;--cream:#fbf7ee;--sage:#dce7cf;--green:#42583a;--gold:#a38447;--line:#e3d8bd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+header,main,footer{width:min(1050px,calc(100% - 32px));margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--gold)}
+header strong{font:700 25px Georgia,serif;color:var(--green)}
+header span,footer,small{color:var(--mute);font-size:14px}
+h1,h2,h3,p{margin:0}h1,h2{font:500 clamp(30px,5vw,49px)/1.1 Georgia,serif}
+h1{font-size:clamp(38px,7vw,70px)}h3{font-size:18px}
+.hero{margin:22px 0 18px;padding:clamp(25px,5vw,54px);border-radius:24px;background:linear-gradient(110deg,#f2e7d0,var(--sage));border:1px solid var(--line);border-top:3px solid var(--gold)}
+.hero p,.desc{margin-top:12px;color:var(--mute)}
+.catalog,.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid{gap:clamp(22px,5vw,48px)}
+.catalog{margin-bottom:18px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible,[tabindex="-1"]:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.choice{color:var(--ink);background:#fffdf8;border:1px solid var(--line);border-radius:14px;text-align:left;padding:12px 16px}
+.choice strong,.choice small{display:block}
+.choice[aria-pressed=true]{background:var(--sage);border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.panel{background:#fffdf8;border:1px solid var(--line);border-radius:21px;padding:clamp(19px,4vw,34px)}
+.label{color:var(--green);font-weight:750;font-size:14px;margin-bottom:7px}
+.desc{margin-bottom:18px}
+.stack{display:grid;gap:8px;margin:10px 0}
+.inset{background:#f5efdf;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+ul,ol{padding-left:22px;margin:8px 0}
+li+li{margin-top:5px}
+.primary{border:1px solid var(--green);border-radius:10px;background:var(--green);color:white;padding:11px 17px;font-weight:700}
+.back{border:0;color:var(--green);background:none;padding:5px 0;margin:15px 0;font-weight:700}
+.screen{display:grid;place-items:center;text-align:center;min-height:115px;border-radius:10px;background:var(--sage);color:var(--green);margin-bottom:14px;font-weight:700;padding:12px}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;font-weight:700;color:var(--green)}
+footer{padding:17px 0}[hidden]{display:none!important}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.choice{padding:11px}}
+</style>
+</head>
+<body>
+<header><strong>Estudio Manos</strong><span>Maqueta navegable</span></header>
+<main>
+<section id="catalogView">
+<div class="hero"><h1>Manicuría desde cero</h1><p>Elegí qué técnica querés aprender y cómo preferís practicar.</p></div>
+<div class="catalog" role="group" aria-label="Elegí un curso">
+<button class="choice" data-course="0"><strong>Esmaltado tradicional</strong><small>Manicuría inicial</small></button>
+<button class="choice" data-course="1"><strong>Esmaltado semipermanente</strong><small>Manicuría inicial</small></button>
+</div>
+<article class="panel grid">
+<div><p class="label">Programa del curso</p><h2 id="courseTitle"></h2><p class="desc" id="courseDescription"></p><h3>Qué vas a aprender</h3><ol id="program"></ol></div>
+<div><h3>Elegí tu modalidad</h3>
+<div class="stack" role="group" aria-label="Modalidad">
+<button class="choice" data-mode="video"><strong>A tu ritmo</strong><small>Clases grabadas y práctica con guía</small></button>
+<button class="choice" data-mode="guided"><strong>Modalidad guiada</strong><small>Videos, clase en vivo y devolución individual</small></button>
+</div>
+<div class="inset" aria-live="polite"><h3>Qué incluye</h3><ul id="included"></ul></div>
+<button class="primary" id="openClass">Explorar el aula de muestra</button>
+</div>
+</article>
+</section>
+<section id="classView" hidden>
+<button class="back" id="back">Volver a los cursos</button>
+<article class="panel">
+<p class="label" id="classMode"></p><h2 id="classTitle" tabindex="-1"></h2><p class="desc">Seleccioná una lección para recorrer el aula.</p>
+<div class="grid">
+<div><h3>Lecciones</h3><div class="stack" id="lessons" role="group" aria-label="Lecciones"></div></div>
+<div class="inset" aria-live="polite"><div class="screen" id="format"></div><h3 id="lessonTitle"></h3><p id="lessonText"></p></div>
+</div>
+<details><summary>Lista de materiales</summary><p class="desc" id="materials"></p></details>
+<details id="live" hidden><summary>Clase en vivo y devolución</summary><p class="desc">Traé una práctica iniciada. Durante el encuentro, la docente observa cómo trabajás y te guía para corregir un paso. Al finalizar, recibís una devolución individual con un logro y un aspecto para seguir practicando.</p><p>Fecha y horario a definir.</p></details>
+</article>
+</section>
+</main>
+<footer>Contenidos y encuentros de muestra</footer>
+<script>
+const courses = [
+  {
+    title: "Esmaltado tradicional",
+    description: "Empezá desde cero y practicá un servicio básico con esmalte tradicional.",
+    materials: "Lima, base, esmalte tradicional, brillo final, removedor y materiales de higiene para la mesa de trabajo.",
+    lessons: [
+      ["Mesa de trabajo e higiene", "Identificá las herramientas y los insumos que irían en tu mesa de trabajo."],
+      ["Forma y preparación de la uña", "Observá cómo cambia la forma de la uña con distintos tipos de limado y elegí una para practicar."],
+      ["Esmaltado tradicional y terminación", "La demostración recorre el servicio desde la aplicación de la base hasta el acabado."],
+      ["Práctica final", "Registrá el antes y el después y revisá la forma, la cobertura y la prolijidad de los bordes."]
+    ]
+  },
+  {
+    title: "Esmaltado semipermanente",
+    description: "Empezá desde cero y conocé los productos, la aplicación y el retiro del semipermanente.",
+    materials: "Lima, productos de preparación, base, color y acabado semipermanentes, lámpara compatible y materiales de retiro indicados para el sistema.",
+    lessons: [
+      ["Mesa de trabajo e higiene", "Ubicá cada producto según el momento del servicio y leé las indicaciones del sistema."],
+      ["Productos, lámpara y preparación", "Identificá los productos y verificá la compatibilidad con la lámpara según el fabricante."],
+      ["Aplicación, terminación y retiro", "La demostración recorre la aplicación, el acabado y el retiro según las instrucciones del sistema."],
+      ["Práctica final", "Documentá tu práctica. Revisá el acabado y registrá los productos que usaste y las indicaciones que seguiste."]
+    ]
+  }
+];
+const modes = {
+  video: {name: "A tu ritmo", items: ["Clases grabadas", "Lista de materiales", "Práctica final con guía de autoevaluación"]},
+  guided: {name: "Modalidad guiada", items: ["Clases grabadas y materiales", "Clase guiada en vivo", "Corrección en vivo durante la práctica", "Devolución individual"]}
+};
+const byId = id => document.getElementById(id);
+const courseButtons = [...document.querySelectorAll("[data-course]")];
+const modeButtons = [...document.querySelectorAll("[data-mode]")];
+let courseIndex = 0;
+let mode = "video";
+
+function fillList(id, items) {
+  byId(id).replaceChildren(...items.map(item => {
+    const row = document.createElement("li");
+    row.textContent = item;
+    return row;
+  }));
+}
+function setPressed(buttons, selected) {
+  buttons.forEach(button => button.setAttribute("aria-pressed", String(button === selected)));
+}
+function renderCourse() {
+  const course = courses[courseIndex];
+  byId("courseTitle").textContent = course.title;
+  byId("courseDescription").textContent = course.description;
+  fillList("program", course.lessons.map(([title]) => title));
+  fillList("included", modes[mode].items);
+  setPressed(courseButtons, courseButtons[courseIndex]);
+  setPressed(modeButtons, modeButtons.find(button => button.dataset.mode === mode));
+}
+courseButtons.forEach(button => button.addEventListener("click", () => {
+  courseIndex = Number(button.dataset.course);
+  renderCourse();
+}));
+modeButtons.forEach(button => button.addEventListener("click", () => {
+  mode = button.dataset.mode;
+  renderCourse();
+}));
+byId("openClass").addEventListener("click", () => {
+  const course = courses[courseIndex];
+  byId("classTitle").textContent = course.title;
+  byId("classMode").textContent = modes[mode].name;
+  byId("materials").textContent = course.materials;
+  byId("live").hidden = mode !== "guided";
+  byId("classView").querySelectorAll("details").forEach(detail => detail.open = false);
+  const buttons = course.lessons.map(([title, description], index) => {
+    const button = document.createElement("button");
+    button.className = "choice";
+    button.textContent = (index + 1) + ". " + title;
+    button.addEventListener("click", () => {
+      setPressed(buttons, button);
+      byId("format").textContent = index === course.lessons.length - 1 ? "Consigna de práctica" : "Espacio para el video de la lección";
+      byId("lessonTitle").textContent = title;
+      byId("lessonText").textContent = description;
+    });
+    return button;
+  });
+  byId("lessons").replaceChildren(...buttons);
+  buttons[0].click();
+  byId("catalogView").hidden = true;
+  byId("classView").hidden = false;
+  byId("classTitle").focus();
+  window.scrollTo(0, 0);
+});
+byId("back").addEventListener("click", () => {
+  byId("classView").hidden = true;
+  byId("catalogView").hidden = false;
+  byId("openClass").focus();
+});
+renderCourse();
+</script>
+</body>
+</html>
